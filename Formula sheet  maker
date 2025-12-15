@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formula Sheet Companion</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Font Awesome for the icon in the button -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Load MathJax for LaTeX rendering -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <!-- MathJax script is loaded asynchronously -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            min-height: 100vh;
+        }
+        .card {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+        .generate-btn {
+            background-color: #ef4444; /* Red 500 */
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .generate-btn:hover {
+            background-color: #dc2626; /* Red 600 */
+        }
+        .generate-btn:active {
+            transform: scale(0.99);
+        }
+        /* Custom styling for the output to make it bold and clear */
+        #formula-output h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 5px;
+        }
+        /* Highlighted text (formulas) should be bold and stand out */
+        #formula-output strong {
+            color: #d9534f;
+            font-weight: 800;
+        }
+        /* Style for the plane white output box */
+        #output-container {
+            background-color: white; /* Ensure it is a plane white box */
+            border: 1px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex flex-col items-center">
+
+    <!-- Header Section -->
+    <header class="text-center mb-8 max-w-xl">
+        <h1 class="text-3xl font-extrabold text-red-600 mb-2 tracking-wider">
+            RUDRA RAJ ASSOCIATION
+        </h1>
+        <p class="text-xl font-medium text-gray-700">
+            Your Exam Formula Companion for Standards 1 to 12.
+        </p>
+    </header>
+
+    <!-- Formula Generator Card -->
+    <div class="card w-full max-w-lg p-6 sm:p-8 rounded-2xl">
+        <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-6">
+            Generate Your Formula Sheet
+        </h2>
+
+        <!-- Input Form -->
+        <div class="space-y-6">
+            <!-- Standard (Grade) Input -->
+            <div>
+                <label for="grade" class="block text-sm font-medium text-gray-700 mb-1">Standard (Grade)</label>
+                <select id="grade" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500 transition duration-150">
+                    <option value="" disabled selected>Select Grade (1 - 12)</option>
+                    <!-- Options populated by JS -->
+                </select>
+            </div>
+
+            <!-- Subject Input -->
+            <div>
+                <label for="subject" class="block text-sm font-medium text-gray-700 mb-1">Subject (e.g., Mathematics, Physics, Chemistry)</label>
+                <input type="text" id="subject" placeholder="Enter Subject Name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500 transition duration-150">
+            </div>
+
+            <!-- Chapter Name Input -->
+            <div>
+                <label for="chapter" class="block text-sm font-medium text-gray-700 mb-1">Chapter Name (e.g., Quadratic Equations, Sequence and Series)</label>
+                <input type="text" id="chapter" placeholder="Enter Chapter Name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500 transition duration-150">
+            </div>
+
+            <!-- Generate Button -->
+            <button id="generate-btn" class="generate-btn w-full flex items-center justify-center p-3 text-lg font-semibold text-white rounded-lg shadow-lg" onclick="generateFormulaSheet()">
+                <i class="fas fa-file-alt mr-3"></i>
+                <span id="button-text">GENERATE FORMULA SHEET</span>
+                <div id="loading-spinner" class="hidden spinner ml-3 w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            </button>
+            <p id="error-message" class="text-red-600 bg-red-100 p-3 rounded-lg text-sm text-center font-medium hidden border border-red-300"></p>
+        </div>
+    </div>
+
+    <!-- Output Section (Formula Sheet - Plane White Box) -->
+    <div id="output-container" class="mt-8 w-full max-w-3xl card p-6 sm:p-8 rounded-2xl hidden">
+        <h3 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">Generated Formula Sheet</h3>
+        <div id="formula-output" class="text-gray-700 leading-relaxed">
+            <!-- Formula content will be inserted here -->
+        </div>
+        <div id="sources-output" class="mt-6 pt-4 border-t border-gray-200">
+            <p class="text-sm font-semibold text-gray-600 mb-2">Sources:</p>
+            <ul id="source-list" class="text-xs space-y-1 text-gray-500">
+                <!-- Sources will be listed here -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- Footer Section -->
+    <footer class="mt-8 text-center text-sm text-gray-600">
+        <p class="text-lg font-semibold text-red-600 mb-2">RUDRA RAJ ASSOCIATION</p>
+        <p>Follow us on Instagram: <span class="font-bold text-pink-600">itz_rudra_raj_</span></p>
+    </footer>
+
+    <!-- Firebase SDK Imports and Core Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global variables for Firebase access
+        window.app = null;
+        window.db = null;
+        window.auth = null;
+        window.userId = null;
+        window.isAuthReady = false;
+
+        setLogLevel('debug'); // Enable Firestore logging
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        /**
+         * Initializes Firebase and authenticates the user.
+         */
+        async function initializeFirebaseAndAuth() {
+            try {
+                if (Object.keys(firebaseConfig).length > 0) {
+                    window.app = initializeApp(firebaseConfig);
+                    window.db = getFirestore(window.app);
+                    window.auth = getAuth(window.app);
+                }
+
+                if (window.auth) {
+                    onAuthStateChanged(window.auth, (user) => {
+                        if (user) {
+                            window.userId = user.uid;
+                        } else {
+                            window.userId = null;
+                        }
+                        window.isAuthReady = true;
+                        console.log("Auth State Changed. User ID:", window.userId);
+                    });
+
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(window.auth, initialAuthToken);
+                        console.log("Signed in with custom token.");
+                    } else if (window.auth) {
+                        await signInAnonymously(window.auth);
+                        console.log("Signed in anonymously.");
+                    }
+                }
+            } catch (e) {
+                console.error("Firebase initialization or authentication failed:", e);
+            }
+        }
+
+        // Initialize on load
+        initializeFirebaseAndAuth();
+
+        // Populate the Grade dropdown
+        document.addEventListener('DOMContentLoaded', () => {
+            const gradeSelect = document.getElementById('grade');
+            for (let i = 1; i <= 12; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = `Grade ${i}`;
+                gradeSelect.appendChild(option);
+            }
+        });
+
+        // Expose the core function globally
+        window.generateFormulaSheet = generateFormulaSheet;
+
+        /**
+         * Core function to fetch formula sheet content from the Gemini API.
+         */
+        async function generateFormulaSheet() {
+            const grade = document.getElementById('grade').value;
+            const subject = document.getElementById('subject').value.trim();
+            const chapter = document.getElementById('chapter').value.trim();
+            const outputDiv = document.getElementById('formula-output');
+            const sourcesList = document.getElementById('source-list');
+            const outputContainer = document.getElementById('output-container');
+            const errorMsg = document.getElementById('error-message');
+            const generateBtn = document.getElementById('generate-btn');
+            const buttonText = document.getElementById('button-text');
+            const loadingSpinner = document.getElementById('loading-spinner');
+
+            // --- UI Setup & Validation ---
+            outputDiv.innerHTML = '';
+            sourcesList.innerHTML = '';
+            outputContainer.classList.add('hidden');
+            errorMsg.classList.add('hidden');
+
+            if (!grade || !subject || !chapter) {
+                errorMsg.textContent = "Please select a Grade and enter both Subject and Chapter names.";
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            // --- UI State: Loading ---
+            buttonText.textContent = "GENERATING...";
+            loadingSpinner.classList.remove('hidden');
+            generateBtn.disabled = true;
+
+            try {
+                const userQuery = `Generate the detailed formula sheet for **Standard ${grade}**, Subject: **${subject}**, Chapter: **${chapter}**.`;
+
+                const systemPrompt = `You are a world-class academic assistant specialized in creating highly accurate and detailed formula sheets for students from Standard 1 to 12. Your task is to generate a comprehensive, chapter-specific formula sheet based on the user's request.
+1.  **Formatting:** Use Markdown for structure. Use H2 headings for sections.
+2.  **Formula Notation:** All mathematical formulas MUST be written using LaTeX syntax (Tex).
+    * Inline formulas: enclose in single dollar signs, e.g., $\text{Area} = \pi r^2$.
+    * Display formulas (for complex or multi-line equations): enclose in double dollar signs, e.g., $$\text{Quadratic Root} = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$
+3.  **Highlighting:** Highlight key formulas and terms in **bold** using double asterisks (**).
+4.  **Detail:** Provide definitions and context for the formulas.
+5.  **Crucially:** Use Google Search to ensure the accuracy and completeness of the formulas for the specified grade, subject, and chapter.`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    tools: [{ "google_search": {} }], // Use Google Search for grounding
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
+                    },
+                };
+
+                const apiKey = ""; // API key is provided by the environment
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+                // --- API Call with Exponential Backoff ---
+                const maxRetries = 5;
+                let attempt = 0;
+                let finalResult = null;
+
+                while (attempt < maxRetries) {
+                    attempt++;
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (response.ok) {
+                            finalResult = await response.json();
+                            break; // Success, exit loop
+                        } else if (response.status === 429 && attempt < maxRetries) {
+                            const delay = Math.pow(2, attempt) * 1000;
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                        } else {
+                            const errorData = await response.json();
+                            throw new Error(`API Error: ${response.status} ${response.statusText} - ${errorData.error?.message || 'Unknown error'}`);
+                        }
+                    } catch (error) {
+                        console.error("Fetch attempt failed:", error);
+                        if (attempt === maxRetries) {
+                            throw error;
+                        }
+                        const delay = Math.pow(2, attempt) * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    }
+                }
+                
+                if (!finalResult) {
+                    throw new Error("Formula generation failed: Model returned no result after retries.");
+                }
+
+                const candidate = finalResult.candidates?.[0];
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    let text = candidate.content.parts[0].text;
+
+                    // --- Robust Markdown to HTML conversion ---
+                    let htmlContent = text;
+                    
+                    // 1. Replace H2 headings
+                    htmlContent = htmlContent.replace(/^## (.*)$/gm, '<h2>$1</h2>');
+                    
+                    // 2. Highlight key formulas/terms (Bold) - This replaces **text** with <strong>text</strong>
+                    htmlContent = htmlContent.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                    
+                    // 3. Convert paragraph breaks and line breaks
+                    const paragraphs = htmlContent.split(/\n\n+/);
+                    let finalHtml = paragraphs.map(p => {
+                        p = p.trim();
+                        // If it's a heading, leave it as is
+                        if (p.startsWith('<h2>')) return p;
+                        // For regular blocks, wrap in <p> and replace single newlines with <br> inside
+                        return `<p>${p.replace(/\n/g, '<br>')}</p>`;
+                    }).join('');
+
+                    // Remove any accidental empty paragraph tags
+                    finalHtml = finalHtml.replace(/<p>\s*<\/p>/g, '');
+
+                    outputDiv.innerHTML = finalHtml;
+                    outputContainer.classList.remove('hidden'); // MAKE VISIBLE
+
+                    // Re-render MathJax content to display LaTeX formulas
+                    // Added a short delay to ensure the DOM is fully painted before MathJax starts processing
+                    setTimeout(() => {
+                        if (window.MathJax) {
+                            window.MathJax.typesetPromise([outputDiv]).catch((err) => console.error("MathJax rendering error:", err));
+                        }
+                    }, 100);
+
+                    // Extract and display grounding sources
+                    let sources = [];
+                    const groundingMetadata = candidate.groundingMetadata;
+                    if (groundingMetadata && groundingMetadata.groundingAttributions) {
+                        sources = groundingMetadata.groundingAttributions
+                            .map(attribution => ({
+                                uri: attribution.web?.uri,
+                                title: attribution.web?.title,
+                            }))
+                            .filter(source => source.uri && source.title);
+                    }
+
+                    if (sources.length > 0) {
+                        sources.forEach(source => {
+                            const li = document.createElement('li');
+                            li.innerHTML = `<a href="${source.uri}" target="_blank" class="text-blue-500 hover:underline">${source.title}</a>`;
+                            sourcesList.appendChild(li);
+                        });
+                    } else {
+                        const li = document.createElement('li');
+                        li.textContent = "No external search sources were explicitly cited for this content.";
+                        sourcesList.appendChild(li);
+                    }
+
+                } else {
+                    throw new Error("The model returned an empty response structure. Check your input details.");
+                }
+
+            } catch (e) {
+                // --- Final Error State ---
+                console.error("Formula sheet generation failed:", e);
+                errorMsg.textContent = `A critical error occurred: ${e.message}. Please try again.`;
+                errorMsg.classList.remove('hidden');
+                outputContainer.classList.add('hidden'); // Ensure output is hidden on failure
+            } finally {
+                // --- UI State: Reset Button ---
+                generateBtn.disabled = false;
+                buttonText.textContent = "GENERATE FORMULA SHEET";
+                loadingSpinner.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
+
